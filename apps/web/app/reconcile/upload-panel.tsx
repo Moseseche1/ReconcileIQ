@@ -8,7 +8,7 @@ type ParsedFile = { rows: ParsedRow[]; total_rows: number; valid_rows: number; e
 type DbItem = { id: string; raw_data: { id: string } };
 type Match = { bank_id: string; ledger_id: string; method: string; amount: string; currency: string };
 const BUCKET = "reconcileiq-private";
-const API = process.env.NEXT_PUBLIC_RECONCILEIQ_API_URL || "http://localhost:8000";
+const API = process.env.NEXT_PUBLIC_RECONCILEIQ_API_URL?.replace(/\/$/, "");
 
 export default function UploadPanel() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
@@ -24,7 +24,8 @@ export default function UploadPanel() {
   useEffect(() => {
     void (async () => {
       const supabase = createClient();
-      const { data } = await supabase.from("organization_memberships").select("organization_id,organizations(name)").order("created_at");
+      const { data, error } = await supabase.from("organization_memberships").select("organization_id,organizations(name)").order("created_at");
+      if (error) { setError("Could not load organization workspaces: " + error.message); return; }
       const rows = (data ?? []) as unknown as Workspace[];
       setWorkspaces(rows);
       if (rows[0]) setOrg(rows[0].organization_id);
@@ -32,6 +33,7 @@ export default function UploadPanel() {
   }, []);
 
   async function parseFile(file: File, side: string, token: string): Promise<ParsedFile> {
+    if (!API) throw new Error("The reconciliation API is not configured for this deployment. Please contact the administrator.");
     const form = new FormData();
     form.append("file", file);
     form.append("source_side", side);
@@ -58,6 +60,7 @@ export default function UploadPanel() {
   async function uploadAndReconcile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(""); setMessage(""); setMatches([]); setCounts(null);
+    if (!API) { setError("The reconciliation API is not configured for this deployment. Please contact the administrator."); return; }
     if (!org || !bank || !ledger) { setError("Choose a workspace and both source files."); return; }
     for (const file of [bank, ledger]) {
       const extension = file.name.split(".").pop()?.toLowerCase();
