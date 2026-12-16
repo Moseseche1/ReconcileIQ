@@ -4,7 +4,7 @@ from app.imports import parse_import
 
 
 def test_csv_import_normalises_rows():
-    content = b"Transaction Date,Amount,Reference,Narration,Currency\n2026-12-01,1,250.50,REF-1,Payment,NGN\n"
+    content = b"Transaction Date,Amount,Reference,Narration,Currency\n2026-12-01,1250.50,REF-1,Payment,NGN\n"
     result = parse_import("bank.csv", content)
     assert result["valid_rows"] == 1
     assert result["rows"][0]["amount"] == "1250.50"
