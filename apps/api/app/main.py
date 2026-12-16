@@ -1,9 +1,15 @@
+import os
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .reconcile import Entry, reconcile
 
 app = FastAPI(title="ReconcileIQ API", version="0.1.0",
               description="Demo API; production authentication is not configured yet.")
+origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins],
+                   allow_credentials=True, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type", "Authorization"])
 
 class ReconcileRequest(BaseModel):
     bank: list[dict] = Field(default_factory=list)
