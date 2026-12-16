@@ -1,5 +1,9 @@
 import os
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import jwt
+from jwt import PyJWKClient
+from functools import lru_cache
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .reconcile import Entry, reconcile
@@ -12,6 +16,28 @@ app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins],
                    allow_credentials=True, allow_methods=["GET", "POST"],
                    allow_headers=["Content-Type", "Authorization"])
 
+bearer = HTTPBearer(auto_error=False)
+
+@lru_cache(maxsize=4)
+def jwks_client(url: str) -> PyJWKClient:
+    return PyJWKClient(f"{url.rstrip('/')}/auth/v1/.well-known/jwks.json")
+
+def require_user(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    supabase_url = os.getenv("SUPABASE_URL")
+    if not supabase_url:
+        raise HTTPException(status_code=503, detail="SUPABASE_URL is not configured")
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="A valid Supabase access token is required")
+    try:
+        signing_key = jwks_client(supabase_url).get_signing_key_from_jwt(credentials.credentials)
+        return jwt.decode(credentials.credentials, signing_key.key,
+                          algorithms=[signing_key.algorithm_name],
+                          audience="authenticated",
+                          issuer=f"{supabase_url.rstrip('/')}/auth/v1",
+                          options={"require": ["exp", "iat", "sub"]})
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="Invalid or expired access token") from exc
+
 class ReconcileRequest(BaseModel):
     bank: list[dict] = Field(default_factory=list)
     ledger: list[dict] = Field(default_factory=list)
@@ -21,7 +47,7 @@ def health():
     return {"status": "ok", "service": "reconcileiq-api"}
 
 @app.post("/v1/reconcile/bank-ledger")
-def bank_ledger(payload: ReconcileRequest):
+def bank_ledger(payload: ReconcileRequest, _claims: dict = Depends(require_user)):
     try:
         bank = [Entry.from_dict(row) for row in payload.bank]
         ledger = [Entry.from_dict(row) for row in payload.ledger]
@@ -30,7 +56,7 @@ def bank_ledger(payload: ReconcileRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 @app.post("/v1/import/preview")
-async def import_preview(file: UploadFile = File(...), source_side: str = Form(...)):
+async def import_preview(file: UploadFile = File(...), source_side: str = Form(...), _claims: dict = Depends(require_user)):
     """Development preview only. Production uploads must go through authenticated storage."""
     if source_side not in {"bank", "ledger", "general_ledger"}:
         raise HTTPException(status_code=422, detail="source_side must be bank, ledger or general_ledger")
