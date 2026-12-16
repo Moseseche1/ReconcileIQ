@@ -20,7 +20,7 @@ The Supabase migration-history listing returned these versions and names, in ord
 | `20261216132015` | `enforce_tenant_safe_match_links_and_approval_stamps` |
 | `20261216132129` | `optimise_tenant_write_policies` |
 
-The live `public` schema currently exposes ten application tables: `organizations`, `organization_memberships`, `reconciliation_runs`, `reconciliation_items`, `gl_accounts`, `gl_entries`, `approvals`, `audit_events`, `report_exports`, and `reconciliation_imports`. RLS is enabled on all ten tables in the inspected schema.
+The original SQL for all nine migrations has now been recovered read-only from the live `supabase_migrations.schema_migrations.statements` records and committed under `supabase/migrations/` on branch `chore/database-migration-baseline`. The files retain the original migration timestamps, names, and SQL statements. This is a source-control recovery; it did not execute any DDL against the live database. The live `public` schema currently exposes ten application tables: `organizations`, `organization_memberships`, `reconciliation_runs`, `reconciliation_items`, `gl_accounts`, `gl_entries`, `approvals`, `audit_events`, `report_exports`, and `reconciliation_imports`. RLS is enabled on all ten tables in the inspected schema.
 
 ## Safe recovery procedure
 
@@ -41,11 +41,11 @@ Run this from a trusted developer workstation with the Supabase CLI and Docker-c
    supabase link --project-ref qfoxsvlwrcvfxkgmhupl
    ```
    Supply the database password only through the interactive CLI prompt or a secure environment variable; never commit it.
-4. Fetch the migration SQL files from the existing remote migration-history table:
+4. Cross-check the recovered files against the remote migration history using the CLI:
    ```bash
    supabase migration fetch
    ```
-   This is the important recovery step: it retrieves the historical migration files instead of inventing SQL from the current table list.
+   The nine files are already committed in this PR; this command is an independent workstation-side verification, not a request to generate a new baseline.
 5. Compare local and remote history:
    ```bash
    supabase migration list
@@ -58,7 +58,7 @@ Run this from a trusted developer workstation with the Supabase CLI and Docker-c
    supabase db reset
    ```
    This reset is for the local database only. Never run `supabase db reset --linked` against the live project.
-8. Commit the fetched historical SQL, `supabase/config.toml`, and this runbook in a follow-up PR. Regenerate database types after the local schema has been rebuilt and compare them with the app's current usage.
+8. Confirm the nine committed migration files are present, then commit `supabase/config.toml` if needed. Regenerate database types after the local schema has been rebuilt and compare them with the app's current usage.
 
 ## Guardrails
 
