@@ -11,10 +11,15 @@ from .imports import parse_import, MAX_BYTES
 
 app = FastAPI(title="ReconcileIQ API", version="0.1.0",
               description="Supabase-authenticated reconciliation and import preview API.")
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in origins],
-                   allow_credentials=True, allow_methods=["GET", "POST"],
-                   allow_headers=["Content-Type", "Authorization"])
+origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if x.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_origin_regex=r"https://reconcileiq(?:-[a-z0-9-]+)?-moseseche1\.vercel\.app",
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
 
 bearer = HTTPBearer(auto_error=False)
 
