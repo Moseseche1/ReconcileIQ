@@ -54,3 +54,7 @@ Do not upload live customer financial data until production hosting, authenticat
 - Organization access is enforced in PostgreSQL RLS, not only by UI filtering.
 - Ambiguous matches remain unmatched for human review.
 - The system does not use AI to invent balances or post accounting adjustments.
+
+
+## Vercel preview deployment
+The web app is configured as a Vercel project with the monorepo root set to `apps/web`. Preview and development environments use the Supabase project URL and browser publishable key. Production environment variables and production deployment remain intentionally unset until the API service is hosted and end-to-end checks pass.
