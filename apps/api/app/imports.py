@@ -91,6 +91,8 @@ def parse_import(filename: str, content: bytes) -> dict:
             amount = Decimal(str(get("amount")).replace(",", "").strip())
             if not amount.is_finite():
                 raise ValueError("amount must be finite")
+            if amount != amount.quantize(Decimal("0.0001")):
+                raise ValueError("amount supports up to 4 decimal places")
             output.append({
                 "id": str(get("id") or f"row-{row_number}").strip(),
                 "date": _date_value(get("date")),
