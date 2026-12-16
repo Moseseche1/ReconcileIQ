@@ -35,3 +35,22 @@ This is an early development preview, not a production financial SaaS. Authentic
 
 ## Principles
 Accuracy first. Security always. Human review for ambiguous matches. AI must never calculate balances or post accounting adjustments.
+
+
+## Supabase development setup
+
+The application uses Supabase Auth, PostgreSQL Row Level Security, and a private Storage bucket.
+Copy `apps/web/.env.example` to `apps/web/.env.local`. Set `SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and
+`NEXT_PUBLIC_RECONCILEIQ_API_URL` in the appropriate web/API environment.
+The publishable key is intended for browser use; never put a Supabase secret or
+service-role key in frontend code or commit one to Git.
+
+For the API, set `SUPABASE_URL` and `CORS_ORIGINS`, then install the API with
+`pip install -e ".[dev]"`. The API verifies Supabase access tokens against the
+project JWKS endpoint. The import preview currently accepts CSV and XLSX files
+up to 20 MB and processes at most 500 valid rows per source file per run.
+Legacy XLS files are not supported by this preview parser.
+
+The private `reconcileiq-private` Storage bucket stores files under
+`<organization UUID>/<run UUID>/<source side>/...`. Do not make this bucket public.
