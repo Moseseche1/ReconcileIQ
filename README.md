@@ -58,3 +58,7 @@ Do not upload live customer financial data until production hosting, authenticat
 
 ## Vercel preview deployment
 The web app is configured as a Vercel project with the monorepo root set to `apps/web`. Preview and development environments use the Supabase project URL and browser publishable key. Production environment variables and production deployment remain intentionally unset until the API service is hosted and end-to-end checks pass.
+
+
+## API deployment
+The FastAPI service has a Vercel ASGI entrypoint at `apps/api/index.py` and runtime dependencies in `apps/api/requirements.txt`. It verifies Supabase access tokens through the project's JWKS endpoint and restricts browser origins with `CORS_ORIGINS`. The API deployment does not use a Supabase service-role key.
