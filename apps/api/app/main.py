@@ -2,7 +2,8 @@ import os
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from .reconcile import Entry, reconcile\nfrom .imports import parse_import, MAX_BYTES
+from .reconcile import Entry, reconcile
+from .imports import parse_import, MAX_BYTES
 
 app = FastAPI(title="ReconcileIQ API", version="0.1.0",
               description="Demo API; production authentication is not configured yet.")
