@@ -10,3 +10,5 @@
 .approval-form{border-top:1px solid #e2e8f0;margin-top:18px;padding-top:18px}.approval-list{margin-top:18px}.approval-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e2e8f0}.approval-row:last-child{border-bottom:0}.danger-button{background:#b42318}@media(max-width:700px){.approval-row{align-items:flex-start;flex-direction:column}}
 
 .audit-list{margin-top:18px}.audit-row{padding:16px 0;border-bottom:1px solid #e2e8f0}.audit-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.audit-row details{margin-top:8px;font-size:13px;color:#40536b}.audit-row pre{white-space:pre-wrap;overflow:auto;background:#f1f5fa;padding:12px;border-radius:8px;font-size:11px}
+
+.report-form{border-top:1px solid #e2e8f0;margin-top:18px;padding-top:18px}.report-list{margin-top:18px}
