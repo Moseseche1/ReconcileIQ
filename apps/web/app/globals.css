@@ -4,3 +4,5 @@
 .upload-card{margin:18px 0}.upload-card form{display:grid;gap:10px}.upload-card select{padding:11px;border:1px solid #d5deea;border-radius:9px;background:white}.file-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.file-grid label{font-size:13px;font-weight:700}.file-grid input{display:block;margin-top:8px;width:100%;font-size:12px}@media(max-width:650px){.file-grid{grid-template-columns:1fr}}
 
 .workspace-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.workspace-nav a{padding:9px 13px;border-radius:9px;color:#40536b;text-decoration:none;font-size:13px;font-weight:700;background:#eaf0f7}.workspace-nav a.active{background:#142b49;color:white}
+
+.stack-form{display:grid;gap:12px}.stack-form label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#34465e}.stack-form input,.stack-form select,.card>select{padding:11px;border:1px solid #d5deea;border-radius:9px;background:white}.ledger-grid{margin-top:18px}
