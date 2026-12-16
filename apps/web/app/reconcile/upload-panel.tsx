@@ -8,7 +8,7 @@ type ParsedFile = { rows: ParsedRow[]; total_rows: number; valid_rows: number; e
 type DbItem = { id: string; raw_data: { id: string } };
 type Match = { bank_id: string; ledger_id: string; method: string; amount: string; currency: string };
 const BUCKET = "reconcileiq-private";
-const API = process.env.NEXT_PUBLIC_RECONCILEIQ_API_URL?.replace(/\/$/, "");
+const API = process.env.NEXT_PUBLIC_RECONCILEIQ_API_URL?.trim().replace(/\/+$/, "");
 
 export default function UploadPanel() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
