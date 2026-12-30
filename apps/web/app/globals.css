@@ -12,3 +12,49 @@
 .audit-list{margin-top:18px}.audit-row{padding:16px 0;border-bottom:1px solid #e2e8f0}.audit-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.audit-row details{margin-top:8px;font-size:13px;color:#40536b}.audit-row pre{white-space:pre-wrap;overflow:auto;background:#f1f5fa;padding:12px;border-radius:8px;font-size:11px}
 
 .report-form{border-top:1px solid #e2e8f0;margin-top:18px;padding-top:18px}.report-list{margin-top:18px}
+
+
+/* Mobile-first visual integration: preserve existing routes and workflows. */
+:root{--rq-forest:#0d3b32;--rq-forest-deep:#082d27;--rq-mint:#b8f3d2;--rq-accent:#20b77a;--rq-ink:#172b25;--rq-muted:#63766d}
+body{background:#f4f8f5;color:var(--rq-ink)}
+.hero{background:linear-gradient(135deg,var(--rq-forest-deep),var(--rq-forest))}
+button,.link-button{background:var(--rq-accent);color:#062b20}
+.workspace-nav a.active{background:var(--rq-forest);color:#fff}
+.card{border-color:#e0ebe4;box-shadow:0 5px 20px #123b2810}
+.stat{background:#edf5ef}
+.mobile-bottom-nav{display:none}
+.nav-mobile-label{display:none}
+@media(max-width:760px){
+  .shell{padding:18px 14px 104px}
+  .top{gap:10px}
+  .brand{font-size:23px}
+  .hero{margin:18px 0 16px;padding:20px;border-radius:18px}
+  .hero h1{font-size:clamp(25px,7vw,34px);line-height:1.08}
+  .card{padding:16px;border-radius:14px}
+  .workspace-nav{display:none}
+  .mobile-bottom-nav{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+    position:fixed;z-index:50;left:0;right:0;bottom:0;
+    padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+    background:#fff;border-top:1px solid #dce9e0;
+    box-shadow:0 -8px 24px #123b2812;
+  }
+  .mobile-bottom-nav a{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:6px 1px;border-radius:10px;text-decoration:none;color:#62736a;
+    font-size:9px;font-weight:700;line-height:1.1;text-align:center;
+  }
+  .mobile-bottom-nav a.active{background:#e8f7ee;color:var(--rq-forest)}
+  .mobile-nav-mark{font-size:19px;line-height:1.1}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .file-grid{grid-template-columns:1fr}
+  .form-row,.workspace-row,.approval-row{align-items:stretch;flex-direction:column}
+  .form-row button,.workspace-row .link-button{width:100%;text-align:center}
+  .userbar{width:100%;align-items:stretch;flex-direction:column}
+  .userbar button{align-self:flex-start}
+}
+@media(max-width:360px){
+  .mobile-bottom-nav a{font-size:8px}
+  .mobile-nav-mark{font-size:17px}
+  .stats{grid-template-columns:1fr 1fr}
+}
